@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hollah! - Mabanana Web Server Test</title>
+  <style>
+    /* Reset & base */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body { height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(135deg,#eef2f3 0%,#cfd9df 100%);
+      color: #333;
+      line-height: 1.5;
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Layout */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 14px 40px rgba(20,30,60,0.12);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 0;
+      animation: fadeIn 420ms ease both;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg,#4a6bdf 0%, #6b8cff 100%);
+      color: #fff;
+      padding: 2.2rem 2.4rem;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      box-shadow: inset 0 -6px 18px rgba(0,0,0,0.06);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    header p { opacity: 0.95; font-size: 0.95rem; color: rgba(255,255,255,0.92); }
+
+    /* Main columns */
+    .main {
+      padding: 2rem;
+    }
+
+    .sidebar {
+      padding: 1.6rem;
+      border-left: 1px solid #f0f2f6;
+      background: linear-gradient(180deg, rgba(245,247,250,0.6), transparent);
+    }
+
+    .status-row {
+      display:flex;
+      align-items:center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap:wrap;
+    }
+
+    .status-badge {
+      display:inline-flex;
+      align-items:center;
+      gap:.6rem;
+      padding:.45rem .9rem;
+      border-radius: 999px;
+      color: #fff;
+      font-weight:600;
+      font-size: .95rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      transition: transform .18s ease, box-shadow .18s ease;
+      user-select:none;
+    }
+
+    .status-badge:hover { transform: translateY(-2px); }
+
+    .status-running { background: linear-gradient(180deg,#2fb86b,#0fa24d); }
+    .status-stopped { background: linear-gradient(180deg,#f05a5a,#d33b3b); }
+    .status-warn { background: linear-gradient(180deg,#f2b93b,#e0890e); }
+
+    .status-dot {
+      width:10px; height:10px; border-radius:50%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .dot-green { background: #00d57a; }
+    .dot-red { background: #ff6b6b; }
+    .dot-amber { background: #ffbf4d; }
+
+    p.lead { margin: .6rem 0 1.2rem; font-size:1.02rem; color:#444; }
+
+    .info-box {
+      background: #fbfdff;
+      border-left: 5px solid #4a6bdf;
+      padding: 1.4rem;
+      border-radius: 8px;
+      margin: 1.2rem 0;
+      color: #333;
+    }
+
+    .controls { display:flex; flex-direction:column; gap:0.8rem; margin-top: .8rem; }
+    .btn {
+      display:inline-flex;
+      align-items:center;
+      gap:.7rem;
+      padding: .68rem 1rem;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: .95rem;
+      transition: transform .14s ease, box-shadow .14s ease;
+      box-shadow: 0 8px 20px rgba(12,18,50,0.06);
+      background: #4a6bdf;
+      color: white;
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .btn.secondary {
+      background: #f5f7fb;
+      color: #2d3b55;
+      font-weight: 700;
+      box-shadow: none;
+      border: 1px solid #e6eaf6;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px dashed #e6eaf6;
+      color: #40507a;
+    }
+
+    .btn.warning { background: linear-gradient(180deg,#f2b93b,#e0890e); color:white; }
+    .btn.danger { background: linear-gradient(180deg,#ff6b6b,#e54848); color:white; }
+
+    .muted { color: #6c757d; font-size: .92rem; }
+
+    .small { font-size: .88rem; padding: .5rem .72rem; border-radius: 8px; }
+
+    /* Spinner */
+    .spinner {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.35);
+      border-top-color: rgba(255,255,255,0.95);
+      animation: spin 900ms linear infinite;
+      display:inline-block;
+    }
+
+    /* Advanced area */
+    .advanced {
+      margin-top: 1rem;
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #eef2f7;
+      padding: .9rem;
+      font-family: monospace;
+      font-size: .92rem;
+      color: #2b3a4a;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    /* Footer area */
+    footer {
+      grid-column: 1 / -1;
+      background: transparent;
+      padding: .9rem 1.2rem;
+      text-align: center;
+      color: #7a8596;
+      font-size: .92rem;
+      border-top: 1px solid #f3f5f8;
+    }
+
+    /* Responsive */
+    @media (max-width: 880px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { border-left: none; border-top: 1px solid #f0f2f6; }
+    }
+
+    /* Animations & utilities */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: translateY(0);} }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .visually-hidden {
+      position: absolute !important;
+      height: 1px; width: 1px; overflow: hidden;
+      clip: rect(1px, 1px, 1px, 1px); white-space: nowrap;
+    }
+
+    /* tiny helpers for success message */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #2d3b55;
+      color: white;
+      padding: .7rem 1rem;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(20,30,60,0.18);
+      transform: translateY(8px);
+      opacity: 0;
+      transition: opacity .24s ease, transform .24s ease;
+      z-index: 1200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container" role="region" aria-label="Mabanana Web Server dashboard">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">MB</div>
+        <div>
+          <h1>Hollah! <small style="font-weight:600; opacity:.9; margin-left:6px; font-size:.72rem">Mabanana Web Server</small></h1>
+          <p style="margin-top:.25rem; font-size:.95rem; opacity:.95">Test page — lightweight server status & quick actions</p>
+        </div>
+      </div>
+
+      <div style="text-align:right;">
+        <div id="uptime" class="muted" aria-live="polite">Uptime: <strong id="uptimeValue">—</strong></div>
+        <div style="font-size:.85rem; margin-top:.35rem; color:rgba(255,255,255,0.9)">v2.0 • Expedition0</div>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <section class="main" aria-labelledby="main-title">
+      <div>
+        <div class="status-row">
+          <span id="statusBadge" class="status-badge status-running" role="status" aria-live="polite">
+            <span class="status-dot dot-green" id="statusDot" aria-hidden="true"></span>
+            <span id="statusText">Server is running successfully!</span>
+          </span>
+
+          <div style="margin-left:auto"></div>
+        </div>
+
+        <p class="lead">If you see this page, the Mabanana web server is successfully installed and working.</p>
+
+        <div class="info-box" id="infoBox">
+          <p><strong>Next steps:</strong> Configure virtual hosts, TLS, and connection limits. Click the actions on the right to test quick server commands.</p>
+        </div>
+
+        <p class="muted">For online documentation and support please refer to the official site:</p>
+        <p style="margin-top:.6rem">
+          <a href="https://mabanana.org" id="docsLink" class="btn" style="text-decoration:none; display:inline-flex; align-items:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="margin-right:.5rem" aria-hidden="true">
+              <path d="M12 2l3 6 6 .5-4.5 3 1.5 6L12 15l-6 3 1.5-6L3 8.5 9 8 12 2z" fill="white"></path>
+            </svg>
+            View docs
+          </a>
+        </p>
+
+        <div class="advanced" id="advancedArea" aria-hidden="true">
+          # sample config (read-only)
+          server {
+            listen 80;
+            server_name example.local;
+            root /var/www/html;
+            index index.html;
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Sidebar: controls -->
+    <aside class="sidebar" aria-label="Quick actions">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:.6rem;">
+        <div>
+          <div style="font-size:.92rem; font-weight:700">Quick Actions</div>
+          <div class="muted" style="margin-top:.18rem">Small helpers for testing the site</div>
+        </div>
+      </div>
+
+      <div class="controls" role="toolbar" aria-label="Server actions">
+        <button id="toggleBtn" class="btn" aria-pressed="false" title="Toggle server status">
+          <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3v18l15-9L5 3z" fill="white"></path></svg>
+          <span id="toggleText">Stop server</span>
+        </button>
+
+        <button id="restartBtn" class="btn secondary" title="Restart server (simulated)">
+          <span id="restartContent">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="opacity:.9; margin-right:.45rem">
+              <path d="M12 6V3L8 7l4 4V8c2.76 0 5 2.24 5 5 0 1.16-.39 2.23-1.05 3.08l1.46 1.46C19.41 16.54 20 14.83 20 13c0-4.97-4.03-9-9-9z" fill="#40507a"/>
+            </svg>
+            Restart
+          </span>
+        </button>
+
+        <button id="copyBtn" class="btn ghost small" title="Copy docs link to clipboard">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v12h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2z" fill="#40507a"></path></svg>
+          Copy docs link
+        </button>
+
+        <button id="toggleCfgBtn" class="btn secondary small" aria-expanded="false" title="Show or hide server config">
+          Show config
+        </button>
+
+        <button id="simulateWarn" class="btn warning small" title="Simulate a warning (demo)">
+          Simulate Warning
+        </button>
+
+        <button id="simulateDown" class="btn danger small" title="Simulate server down (demo)">
+          Simulate Down
+        </button>
+      </div>
+
+      <div style="margin-top:1.25rem; font-size:.9rem;" class="muted">
+        <div><strong>Info</strong></div>
+        <div style="margin-top:.45rem">This page is for testing and local configuration. Actions here are simulated to avoid accidental server changes.</div>
+      </div>
+    </aside>
+
+    <footer>
+      <div>Mabanana Web Server © <span id="year"></span> — lightweight test interface</div>
+    </footer>
+  </div>
+
+  <!-- toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <script>
+    // --- Elements ---
+    const statusBadge = document.getElementById('statusBadge');
+    const statusText = document.getElementById('statusText');
+    const statusDot = document.getElementById('statusDot');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const toggleText = document.getElementById('toggleText');
+    const restartBtn = document.getElementById('restartBtn');
+    const restartContent = document.getElementById('restartContent');
+    const copyBtn = document.getElementById('copyBtn');
+    const toggleCfgBtn = document.getElementById('toggleCfgBtn');
+    const advancedArea = document.getElementById('advancedArea');
+    const docsLink = document.getElementById('docsLink');
+    const uptimeValue = document.getElementById('uptimeValue');
+    const yearSpan = document.getElementById('year');
+    const simulateWarn = document.getElementById('simulateWarn');
+    const simulateDown = document.getElementById('simulateDown');
+    const toast = document.getElementById('toast');
+
+    // --- State ---
+    let serverRunning = true;
+    let uptimeStart = Date.now();
+
+    // Initialize UI
+    yearSpan.textContent = new Date().getFullYear();
+    updateUptime();
+    setInterval(updateUptime, 1000);
+
+    function updateUptime() {
+      const seconds = Math.floor((Date.now() - uptimeStart) / 1000);
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = seconds % 60;
+      uptimeValue.textContent = `${h}h ${m}m ${s}s`;
+    }
+
+    // Helper: show a small toast message
+    function showToast(message = 'Done', ms = 1800) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), ms);
+    }
+
+    // Toggle server on/off (simulated)
+    toggleBtn.addEventListener('click', () => {
+      serverRunning = !serverRunning;
+      toggleBtn.setAttribute('aria-pressed', String(!serverRunning));
+      if (serverRunning) {
+        setRunningState();
+        showToast('Server started');
+        uptimeStart = Date.now(); // reset uptime for demo
+      } else {
+        setStoppedState();
+        showToast('Server stopped');
+      }
+    });
+
+    function setRunningState() {
+      statusBadge.classList.remove('status-stopped','status-warn');
+      statusBadge.classList.add('status-running');
+      statusDot.className = 'status-dot dot-green';
+      statusText.textContent = 'Server is running successfully!';
+      toggleText.textContent = 'Stop server';
+    }
+
+    function setStoppedState() {
+      statusBadge.classList.remove('status-running','status-warn');
+      statusBadge.classList.add('status-stopped');
+      statusDot.className = 'status-dot dot-red';
+      statusText.textContent = 'Server is stopped';
+      toggleText.textContent = 'Start server';
+    }
+
+    function setWarnState() {
+      statusBadge.classList.remove('status-running','status-stopped');
+      statusBadge.classList.add('status-warn');
+      statusDot.className = 'status-dot dot-amber';
+      statusText.textContent = 'Server running with warnings';
+      toggleText.textContent = 'Acknowledge';
+    }
+
+    // Restart (simulated) with spinner
+    restartBtn.addEventListener('click', async () => {
+      restartBtn.disabled = true;
+      const original = restartContent.innerHTML;
+      restartContent.innerHTML = '<span class="spinner" aria-hidden="true"></span> Restarting...';
+      showToast('Restart initiated');
+      // Simulate async restart (do not actually change server)
+      await new Promise(r => setTimeout(r, 1400));
+      restartContent.innerHTML = original;
+      restartBtn.disabled = false;
+      setRunningState();
+      showToast('Restart completed');
+    });
+
+    // Copy docs link
+    copyBtn.addEventListener('click', async () => {
+      const url = docsLink.href;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('Docs link copied');
+        } catch (err) {
+          fallbackCopy(url);
+        }
+      } else {
+        fallbackCopy(url);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Docs link copied');
+      } catch (err) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Toggle advanced config visibility
+    toggleCfgBtn.addEventListener('click', () => {
+      const isHidden = advancedArea.style.display === 'none' || getComputedStyle(advancedArea).display === 'none';
+      if (isHidden) {
+        advancedArea.style.display = 'block';
+        toggleCfgBtn.textContent = 'Hide config';
+        toggleCfgBtn.setAttribute('aria-expanded','true');
+        advancedArea.setAttribute('aria-hidden','false');
+      } else {
+        advancedArea.style.display = 'none';
+        toggleCfgBtn.textContent = 'Show config';
+        toggleCfgBtn.setAttribute('aria-expanded','false');
+        advancedArea.setAttribute('aria-hidden','true');
+      }
+    });
+
+    // Simulate warn and down buttons
+    simulateWarn.addEventListener('click', () => {
+      serverRunning = true;
+      setWarnState();
+      showToast('Warning state simulated');
+    });
+
+    simulateDown.addEventListener('click', () => {
+      serverRunning = false;
+      setStoppedState();
+      showToast('Server down simulated');
+    });
+
+    // Accessibility: pressing 'r' restarts, 't' toggles, 'c' copies (demo shortcuts)
+    document.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'r' || e.key === 'R') { restartBtn.click(); }
+      if (e.key === 't' || e.key === 'T') { toggleBtn.click(); }
+      if (e.key === 'c' || e.key === 'C') { copyBtn.click(); }
+    });
+
+    // Ensure initial state shows running or stopped properly
+    if (serverRunning) setRunningState(); else setStoppedState();
+  </script>
+</body>
+</html>
